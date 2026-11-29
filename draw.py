@@ -113,8 +113,9 @@ def draw_hormuz(d, x, y, w, h):
     for i in range(5):
         yy = y + h * (0.48 + 0.10 * i)
         d.line([(x + 12, yy), (x + w - 12, yy)], fill=(72, 106, 136), width=2)
-    # tanker hull, deck and funnel
-    cx, cy, s = x + w * 0.30, y + h * 0.70, 68
+    # tanker hull, deck and funnel — larger and lower, so the flames
+    # stay inside the strip (cy is the waterline, flames rise to y + 5)
+    cx, cy, s = x + w * 0.30, y + h * 0.75, 84
     d.polygon([(cx - s, cy), (cx + s, cy), (cx + s * 0.85, cy + s * 0.26),
                (cx - s * 0.85, cy + s * 0.26)], fill=INK)
     d.rectangle([cx - s * 0.55, cy - s * 0.26, cx + s * 0.55, cy],
@@ -122,23 +123,38 @@ def draw_hormuz(d, x, y, w, h):
     d.rectangle([cx + s * 0.32, cy - s * 0.52, cx + s * 0.52, cy - s * 0.26],
                 fill=RED)
     # flames and smoke above the burning tanker
-    d.polygon([(cx - s * 0.38, cy - s * 0.26),
-               (cx - s * 0.10, cy - s * 1.02),
-               (cx + s * 0.16, cy - s * 0.26)], fill=ORANGE)
-    d.polygon([(cx - s * 0.12, cy - s * 0.26),
-               (cx + s * 0.06, cy - s * 0.78),
-               (cx + s * 0.30, cy - s * 0.26)], fill=YELLOW)
-    for ox, oy, r in ((-s * 0.16, -s * 0.90, 7), (s * 0.14, -s * 1.00, 6),
-                      (s * 0.36, -s * 0.88, 5)):
+    d.polygon([(cx - s * 0.42, cy - s * 0.26),
+               (cx - s * 0.14, cy - s * 0.80),
+               (cx + s * 0.18, cy - s * 0.26)], fill=ORANGE)
+    d.polygon([(cx - s * 0.16, cy - s * 0.26),
+               (cx + s * 0.04, cy - s * 0.62),
+               (cx + s * 0.32, cy - s * 0.26)], fill=YELLOW)
+    d.polygon([(cx - s * 0.06, cy - s * 0.26),
+               (cx + s * 0.10, cy - s * 0.44),
+               (cx + s * 0.20, cy - s * 0.26)], fill=(200, 40, 30))
+    for ox, oy, r in ((-s * 0.20, -s * 0.72, 8), (s * 0.10, -s * 0.74, 7),
+                      (s * 0.34, -s * 0.68, 6)):
         d.ellipse([cx + ox - r, cy + oy - r, cx + ox + r, cy + oy + r],
                   fill=(118, 118, 118))
-    # a mine in the water, off to the right
-    mx, my, r = x + w * 0.86, y + h * 0.88, 7
+    # fire reflected on the water under the hull
+    d.polygon([(cx - s * 0.30, cy + s * 0.26),
+               (cx + s * 0.30, cy + s * 0.26),
+               (cx + s * 0.12, cy + s * 0.28),
+               (cx - s * 0.12, cy + s * 0.28)], fill=ORANGE)
+    # a spiked mine in the water, just ahead of the bow at the waterline
+    mx, my, r = cx + s * 1.45, cy + 2, 11
     for k in range(8):
         a = k * math.pi / 4
-        d.line([(mx, my), (mx + (r + 7) * math.cos(a),
-                           my + (r + 7) * math.sin(a))], fill=INK, width=3)
+        d.line([(mx, my), (mx + (r + 9) * math.cos(a),
+                           my + (r + 9) * math.sin(a))], fill=INK, width=4)
     d.ellipse([mx - r, my - r, mx + r, my + r], fill=INK)
+    d.ellipse([mx - r * 0.35, my - r * 0.45, mx + r * 0.10, my - r * 0.05],
+              fill=(90, 90, 90))
+    # ripples around the mine, so it sits in the water
+    d.arc([mx - 26, my - 8, mx + 26, my + 10], 0, 180, fill=(150, 180, 205),
+          width=2)
+    d.arc([mx - 36, my - 4, mx + 36, my + 14], 0, 180, fill=(150, 180, 205),
+          width=2)
     # Brent price box, top right of the picture
     bx, by, bw, bh = x + w - 218, y + 10, 206, 52
     d.rectangle([bx, by, bx + bw, by + bh], fill=(255, 255, 255),
